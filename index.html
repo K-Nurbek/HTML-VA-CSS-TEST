@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>HTML/CSS Bilim Testi</title>
+     <style>
+          :root {
+               --primary: #2563eb;
+               --bg: #f8fafc;
+               --white: #ffffff;
+               --text: #1e293b;
+          }
+
+          body {
+               font-family: 'Segoe UI', Tahoma, sans-serif;
+               background-color: var(--bg);
+               padding: 20px;
+               display: flex;
+               justify-content: center;
+               color: var(--text);
+          }
+
+          .quiz-container {
+               max-width: 700px;
+               width: 100%;
+               background: var(--white);
+               padding: 30px;
+               border-radius: 15px;
+               box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+          }
+
+          h1 {
+               text-align: center;
+               color: var(--primary);
+               margin-bottom: 30px;
+          }
+
+          .question-block {
+               margin-bottom: 25px;
+               border-bottom: 1px solid #f1f5f9;
+               padding-bottom: 20px;
+          }
+
+          .question-title {
+               font-size: 18px;
+               font-weight: 600;
+               margin-bottom: 12px;
+          }
+
+          .options-list {
+               list-style: none;
+               padding: 0;
+               display: grid;
+               gap: 8px;
+          }
+
+          .option-item {
+               background: #f1f5f9;
+               border: 2px solid transparent;
+               padding: 12px 15px;
+               border-radius: 10px;
+               cursor: pointer;
+               transition: 0.2s;
+          }
+
+          .option-item:hover {
+               background: #e2e8f0;
+          }
+
+          .option-item.selected {
+               background: var(--primary);
+               color: white;
+               border-color: var(--primary);
+          }
+
+          .submit-btn {
+               width: 100%;
+               padding: 15px;
+               background: var(--primary);
+               color: white;
+               border: none;
+               border-radius: 10px;
+               font-size: 18px;
+               font-weight: bold;
+               cursor: pointer;
+          }
+
+          #result {
+               display: none;
+               text-align: center;
+               padding: 40px;
+          }
+
+          .score {
+               font-size: 50px;
+               font-weight: 800;
+               color: var(--primary);
+          }
+     </style>
+</head>
+
+<body>
+
+     <div class="quiz-container">
+          <div id="quiz-box">
+               <h1>🧪 HTML & CSS Test</h1>
+               <div id="questions-wrapper"></div>
+               <button class="submit-btn" onclick="calculateResult()">Natijani ko'rish</button>
+          </div>
+
+          <div id="result">
+               <h2>Natijangiz:</h2>
+               <div class="score" id="finalScore">0 / 150</div>
+               <p id="scoreComment" style="font-size: 18px; margin: 20px 0;"></p>
+               <button class="submit-btn" style="background: #475569;" onclick="location.reload()">Qayta
+                    boshlash</button>
+          </div>
+     </div>
+
+     <script>
+          // Maxsus belgilarni (< >) ekranda ko'rinadigan qilish funksiyasi
+          function escapeHTML(text) {
+               return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          }
+
+          const questions = [
+               { q: "HTML nima?", ops: ["Dizayn tili", "Markup (belgilash) tili", "Dasturlash tili", "Ma’lumotlar bazasi"], a: "B" },
+               { q: "CSS nima uchun ishlatiladi?", ops: ["Server yaratish", "Dizayn va bezash", "Ma’lumot saqlash", "Video yaratish"], a: "B" },
+               { q: "HTML hujjat qaysi bilan boshlanadi?", ops: ["<body>", "<html>", "<!DOCTYPE html>", "<head>"], a: "C" },
+               { q: "Eng katta sarlavha qaysi?", ops: ["h6", "h3", "h1", "h4"], a: "C" },
+               { q: "Matn rangini o‘zgartirish xossasi?", ops: ["font-size", "color", "background", "border"], a: "B" },
+               { q: "br tegi nima qiladi?", ops: ["Rasm qo‘shadi", "Yang sahifa ochadi", "Yangi qatorga tushiradi", "Link yaratadi"], a: "C" },
+               { q: "CSS qanday ulanadi?", ops: ["Faqat JS orqali", "Inline, internal, external", "Faqat HTML ichida", "Faqat serverda"], a: "B" },
+               { q: "a tegi nima uchun?", ops: ["Rasm", "Link", "Jadval", "Video"], a: "B" },
+               { q: "Class selector qanday yoziladi?", ops: ["#class", "class{}", ".class", "<class>"], a: "C" },
+               { q: "ID selector qanday yoziladi?", ops: [".id", "#id", "id{}", "@id"], a: "B" },
+               { q: "img tegi nima qiladi?", ops: ["Video qo‘shadi", "Rasm qo‘shadi", "Matn yozadi", "Forma yaratadi"], a: "B" },
+               { q: "Eng katta heading?", ops: ["h2", "h3", "h1", "h4"], a: "C" },
+               { q: "Font o‘lchami xossasi?", ops: ["text-size", "font-size", "size", "font-style"], a: "B" },
+               { q: "title qayerda bo‘ladi?", ops: ["body", "head", "footer", "div"], a: "B" },
+               { q: "ul tegi nima?", ops: ["Tartibli ro‘yxat", "Tartibsiz ro‘yxat", "Jadval", "Forma"], a: "B" },
+               { q: "ol tegi nima?", ops: ["Tartibli ro‘yxat", "Rasm", "Link", "Video"], a: "A" },
+               { q: "Fon rangi xossasi?", ops: ["color", "background-color", "bgcolor", "font-color"], a: "B" },
+               { q: "input nima?", ops: ["Rasm", "Foydalanuvchi kiritish maydoni", "Video", "Stil"], a: "B" },
+               { q: "Elementlarni guruhlash?", ops: ["span", "div", "img", "a"], a: "B" },
+               { q: "margin nima?", ops: ["Ichki bo‘shliq", "Tashqi bo‘shliq", "Rang", "Shrift"], a: "B" },
+               { q: "padding nima?", ops: ["Tashqi bo‘shliq", "Ichki bo‘shliq", "Border", "Rang"], a: "B" },
+               { q: "border nima?", ops: ["Chegara", "Matn", "Rasm", "Link"], a: "A" },
+               { q: "table nima uchun?", ops: ["Video", "Jadval", "Rasm", "Forma"], a: "B" },
+               { q: "hover nima?", ops: ["Matn yozish", "Sichqoncha ustida effekt", "Rasm", "Sahifa ochish"], a: "B" },
+               { q: "HTML comment?", ops: ["// comment", "<!-- comment -->", "/* comment */", "# comment"], a: "B" },
+               { q: "CSS comment?", ops: ["<!-- -->", "// //", "/* comment */", "##"], a: "C" },
+               { q: "form nima uchun?", ops: ["Rasm", "Ma’lumot yuborish formasi", "Video", "Stil"], a: "B" },
+               { q: "CSS qanday til?", ops: ["Programming language", "Markup language", "Style sheet language", "Database"], a: "C" },
+               { q: "span nima?", ops: ["Block element", "Inline element", "Table", "Form"], a: "B" },
+               { q: "div nima?", ops: ["Inline element", "Block element", "Link", "Image"], a: "B" }
+          ];
+
+          const wrapper = document.getElementById('questions-wrapper');
+          let userAnswers = {};
+
+          questions.forEach((item, qIdx) => {
+               const block = document.createElement('div');
+               block.className = 'question-block';
+               block.innerHTML = `<div class="question-title">${qIdx + 1}. ${escapeHTML(item.q)}</div>
+            <ul class="options-list" id="q${qIdx}">
+                ${item.ops.map((opt, oIdx) => {
+                    const l = String.fromCharCode(65 + oIdx);
+                    // escapeHTML funksiyasi bu yerda variantlardagi teglarni matn sifatida chiqaradi
+                    return `<li class="option-item" onclick="selectOption(${qIdx}, '${l}', this)">${l}) ${escapeHTML(opt)}</li>`;
+               }).join('')}
+            </ul>`;
+               wrapper.appendChild(block);
+          });
+
+          function selectOption(qIdx, letter, element) {
+               document.getElementById(`q${qIdx}`).querySelectorAll('.option-item').forEach(li => li.classList.remove('selected'));
+               element.classList.add('selected');
+               userAnswers[qIdx] = letter;
+          }
+
+          function calculateResult() {
+               if (Object.keys(userAnswers).length < questions.length) {
+                    alert("Iltimos, barcha savollarga javob bering!");
+                    return;
+               }
+               let score = 0;
+               questions.forEach((item, idx) => { if (userAnswers[idx] === item.a) score += 5; });
+               document.getElementById('quiz-box').style.display = 'none';
+               document.getElementById('result').style.display = 'block';
+               document.getElementById('finalScore').innerText = score + " / 150";
+               document.getElementById('scoreComment').innerText = score >= 120 ? "Zo'r natija! 🔥" : "Yaxshi, yana o'qishda davom eting! 📚";
+          }
+     </script>
+</body>
+
+</html>
